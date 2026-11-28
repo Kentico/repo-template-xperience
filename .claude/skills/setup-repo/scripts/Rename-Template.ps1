@@ -86,6 +86,13 @@ $productPrefix = switch ($Family) {
     'Community' { 'Xperience Community' }
 }
 
+# Object type class code name namespace (docs/Contributing-Setup.md "Custom object types")
+$classPrefix = switch ($Family) {
+    'Kentico' { 'Kentico' }
+    'Labs' { 'KenticoLabs' }
+    'Community' { 'XperienceCommunity' }
+}
+
 # Labs admin applications end with "(Labs)"
 $appName = if ($Family -eq 'Labs') { "$DisplayName (Labs)" } else { $DisplayName }
 
@@ -127,6 +134,7 @@ $tokens = @(
     , @('name: "Repo Template"', "name: `"$appName`"")
     , @('const applicationName = "Repo Template";', "const applicationName = `"$appName`";")
     , @('Repo Template', $DisplayName)
+    , @('KenticoRepoTemplate', "$classPrefix$Name")
     , @('RepoTemplate', $Name)
     , @('repotemplate', $kebab)
 )

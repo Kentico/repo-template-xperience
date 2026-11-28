@@ -56,5 +56,6 @@ The full key appears in `Client/package.json` `name` and in `CMSAdminClientModul
 | `Xperience by Kentico: Repo Template` | product name |
 | `name: "Repo Template"`, `const applicationName = "Repo Template";` | admin application name (Labs: `<Display Name> (Labs)`) |
 | `Repo Template` | `<Display Name>` |
+| `KenticoRepoTemplate` | object type class namespace: `Kentico<Name>`, `KenticoLabs<Name>`, `XperienceCommunity<Name>` |
 | `RepoTemplate` | `<Name>` |
 | `repotemplate` | `<name>` |
