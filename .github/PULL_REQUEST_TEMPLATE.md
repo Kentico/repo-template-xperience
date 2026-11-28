@@ -69,6 +69,11 @@ One short paragraph: what changed and why it matters.
 - <Single-line change>
 - <Single-line change>
 
+### Agent Skills / Instructions
+
+- <Single-line change>
+- <Single-line change>
+
 ### Configuration / Dependencies
 
 - <Single-line change>
