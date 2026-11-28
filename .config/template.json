@@ -1,6 +1,6 @@
 {
   "template": "Kentico/repo-template-xperience",
-  "version": null,
+  "version": "v1.1.2",
   "commit": null,
   "setup": null,
   "skipped": []
