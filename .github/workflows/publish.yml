@@ -18,9 +18,10 @@ jobs:
   publish:
     name: Build, Test, Pack & Publish
     runs-on: ubuntu-latest
+    # Plain pwsh fails a step only on its last command's exit code; this fails it on any failing native command
     defaults:
       run:
-        shell: pwsh
+        shell: pwsh -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true; . '{0}'"
 
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: 1

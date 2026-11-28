@@ -22,9 +22,10 @@ jobs:
   build_and_test:
     name: Build and Test
     runs-on: ubuntu-latest
+    # Plain pwsh fails a step only on its last command's exit code; this fails it on any failing native command
     defaults:
       run:
-        shell: pwsh
+        shell: pwsh -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true; . '{0}'"
 
     env:
       ASPNETCORE_ENVIRONMENT: CI
@@ -101,9 +102,10 @@ jobs:
   e2e:
     name: E2E Tests
     runs-on: ubuntu-latest
+    # Plain pwsh fails a step only on its last command's exit code; this fails it on any failing native command
     defaults:
       run:
-        shell: pwsh
+        shell: pwsh -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true; . '{0}'"
 
     services:
       sql:

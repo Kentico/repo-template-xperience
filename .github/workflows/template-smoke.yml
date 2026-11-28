@@ -17,9 +17,10 @@ jobs:
     name: Template Smoke (${{ matrix.family }}${{ matrix.example && ' example' || '' }}${{ matrix.noAdmin && ' no admin' || '' }})
     if: github.repository == 'Kentico/repo-template-xperience'
     runs-on: ubuntu-latest
+    # Plain pwsh fails a step only on its last command's exit code; this fails it on any failing native command
     defaults:
       run:
-        shell: pwsh
+        shell: pwsh -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true; . '{0}'"
 
     strategy:
       fail-fast: false
