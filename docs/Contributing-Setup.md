@@ -32,6 +32,8 @@ Each npm folder's `.npmrc` sets `min-release-age=3`: npm resolves only versions 
 
 Dependabot security updates skip both, so a merged security fix can lock a version newer than 3 days. `npm ci` and `npm install` still work. `npm update`, or an install that re-resolves that package, fails with `notarget`. Wait until the version is 3 days old, or add the package to `min-release-age-exclude` in that `.npmrc` and remove it again once it is.
 
+The admin client `.npmrc` excludes `@kentico/*` permanently: those versions change only through the `update-xperience` skill, which takes a new Xperience release on the day it ships (Dependabot ignores them).
+
 ### Database
 
 SQL Server 2019 or newer compatible database
