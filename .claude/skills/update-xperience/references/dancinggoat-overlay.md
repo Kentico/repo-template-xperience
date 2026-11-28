@@ -23,3 +23,5 @@ Kept at the repository root instead of in `examples/DancingGoat` (the script str
 - `.config/dotnet-tools.json` → root `.config/dotnet-tools.json`
 - `.mcp.json` → root `.mcp.json` (repository's port and secret)
 - `.github/skills/<name>` and `.claude/skills/<name>` → root `.claude/skills/<name>` (template content, a DancingGoat-scoped `description`, and a line saying paths are relative to `examples/DancingGoat/`)
+
+`examples/Directory.Build.props` imports the root file, then undoes root settings the template code is not written for (implicit usings for DancingGoat, nullable, documentation files, analyzers). A build error in unchanged template code usually means a root setting leaks in; undo it there.
