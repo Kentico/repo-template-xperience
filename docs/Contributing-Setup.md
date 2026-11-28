@@ -101,6 +101,24 @@ dotnet user-secrets set "Mail:UseExistingServer" false --project examples/AppHos
 
 The root `.mcp.json` registers the Aspire MCP server (`aspire agent mcp`), so AI agents can list resources, read logs, and restart them. `aspire agent init` can also install Aspire's agent skills; note that it adds Aspire telemetry hooks to your global agent settings unless `ASPIRE_CLI_TELEMETRY_OPTOUT=true` is set.
 
+### HTTPS
+
+DancingGoat runs over HTTP by default. When a sample or library needs HTTPS (for example, OAuth sign-in):
+
+1. Trust the ASP.NET Core development certificate once: `dotnet dev-certs https --trust`.
+2. `examples/DancingGoat/Properties/launchSettings.json`: put an `https://localhost:<port>` URL first in `applicationUrl` (the e2e tests use the first URL).
+3. Update other URLs that name the HTTP site, such as `MANAGEMENT_API_URL` in `.mcp.json`.
+
+<!-- template:admin:start -->
+The admin client dev server must use HTTPS whenever DancingGoat does. Add `"UseSSL": true` to the `CMSAdminClientModuleSettings` Proxy entry in `examples/DancingGoat/appsettings.Development.json`. `aspire run` reads it and starts the dev server over HTTPS (`ADMIN_CLIENT_HTTPS=true`). Without Aspire, set the variable yourself:
+
+```powershell
+$env:ADMIN_CLIENT_HTTPS = 'true'; npm start
+```
+
+With `ADMIN_CLIENT_HTTPS=true`, `webpack.config.js` exports the development certificate as PEM files to `%APPDATA%\ASP.NET\https` (`~/.aspnet/https`) on first start. Over HTTP it creates no certificate.
+<!-- template:admin:end -->
+
 ### End-to-end tests
 
 Playwright tests for the live site and the administration live in `tests/e2e`; they need a licensed database. See [`tests/e2e/README.md`](../tests/e2e/README.md).
