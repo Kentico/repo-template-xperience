@@ -33,7 +33,7 @@ Run the same command without `-Preview`. Done when it exits 0. It:
 - removes what the family and example choice do not use, and sets Community ownership ([references/family-edits.md](references/family-edits.md))
 - with `-NoAdmin`, removes the `.Admin` project and everything that serves it ([references/remove-admin.md](references/remove-admin.md))
 - strips the `template:<tag>:start` / `template:<tag>:end` marker lines, and removes `template:upstream` blocks (template repository only)
-- records the setup choices under `setup` in `.config/template.json`, which the `update-template` skill reads
+- records the setup choices under `setup` in `.config/template.json`, which the `update-template` skill reads; `version` there, the template release the repository was created from, stays as it is
 - regenerates DancingGoat secrets and ports, sets the `LICENSE.md` year, and formats the renamed C#
 
 It exits 1 listing any leftover token, marker, or admin reference. On failure, fix the listed lines by hand; do not rerun on a renamed repository (restore it with `git checkout . && git clean -fd` first).
