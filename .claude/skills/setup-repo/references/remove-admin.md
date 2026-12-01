@@ -17,7 +17,7 @@ Only when the project has no admin UI extensions. `Rename-Template.ps1 -NoAdmin`
   - `examples/AppHost/AppHost.cs`: the `admin-client` resource
   - `.gitignore`: the `**/Client/dist/*` line
   - `.github/PULL_REQUEST_TEMPLATE.md`: the `### Admin UI / Client` section
-  - `AGENTS.md`: the admin client lint and format line
+  - `AGENTS.md`: the admin client lint and format line, and the admin design components reference
   - `docs/Contributing-Setup.md`: the admin `Client/package.json` reference and the admin client lint item (Node.js itself stays: `tests/e2e` needs it)
   - `tests/e2e/README.md`: the Proxy-mode `npm start` requirement
 
