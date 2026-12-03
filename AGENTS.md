@@ -31,6 +31,7 @@ While `Kentico.Xperience.RepoTemplate.slnx` exists the repository is not set up:
 - TypeScript in `tests/e2e`: before a commit that touches it, run there `npm run format`, `npm run lint` (`npm run lint:fix` fixes what it can), and `npm run typecheck`; CI fails on any of them. ESLint rules: the folder's `eslint.config.mjs`; Prettier: root `.prettierrc.json`, Markdown excluded. Fix findings; disable a rule inline only with a comment saying why.
 <!-- template:admin:start -->
 - The same applies to the admin client in `src/*/Client`.
+- Admin UI page templates and React components: use [xperience-by-kentico-admin-design-components](https://github.com/Kentico/xperience-by-kentico-admin-design-components) as the reference (clone it locally; its `AGENTS.md` has the workflow). It holds source, types, and stories for `@kentico/xperience-admin-components`, plus admin design tokens. Use the npm package's components first; match the admin look with its tokens; copy component source only when the package lacks what you need.
 <!-- template:admin:end -->
 - npm installs only versions at least 3 days old (`min-release-age` in each `.npmrc`; keep it). An npm `notarget` error usually means a locked version is newer: see "Minimum package age" in `docs/Contributing-Setup.md`.
 - README screenshots come from `npm run screenshots`, never by hand. When a change alters UI they show or adds UI worth showing, update the capture, run it, and look at the images. See "README screenshots" in `tests/e2e/README.md`.
