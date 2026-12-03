@@ -109,6 +109,7 @@ if ($useUserSecrets) {
         if ($stored -and $committedSalt) {
             # User secrets override appsettings.json: a machine salt would invalidate the repository's macro signatures
             dotnet user-secrets remove 'CMSHashStringSalt' | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw 'dotnet user-secrets remove failed' }
             Write-Host 'Removed CMSHashStringSalt from DancingGoat user secrets: appsettings.json has the shared salt.'
         }
         elseif ($stored -and -not $HashStringSalt) { $HashStringSalt = $stored.Substring('CMSHashStringSalt = '.Length) }
