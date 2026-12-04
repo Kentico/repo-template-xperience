@@ -1,6 +1,6 @@
 # Remove the `.Admin` project
 
-Only when the project has no admin UI extensions. `Rename-Template.ps1 -NoAdmin` does the removal; `<Admin>` is the renamed `.Admin` project.
+Only when the project extends the administration in no way: no C# UI pages, applications, or other admin items, and no React components. Most libraries keep `.Admin`, so these steps are rarely needed. `Rename-Template.ps1 -NoAdmin` does the removal; `<Admin>` is the renamed `.Admin` project.
 
 ## Done by the script
 
@@ -26,7 +26,9 @@ Only when the project has no admin UI extensions. `Rename-Template.ps1 -NoAdmin`
 ## By hand
 
 - `AGENTS.md` `## Repository`: drop the `.Admin` project from the layout list
-- `README.md` and `docs/`: any remaining admin UI wording
-- `.claude/skills/setup-local/SKILL.md` and `.claude/skills/update-xperience/SKILL.md`: the `src/*/Client` steps (npm install, typecheck, `npm start`)
+- `README.md` and `docs/`: any remaining admin client wording (`docs/Contributing-Setup.md`: the admin client `.npmrc` paragraph, "admin client dev server" in "Run with Aspire"; README: the `.Admin` reason in the Node.js requirement)
+- `.claude/skills/setup-local/SKILL.md` and `.claude/skills/update-xperience/SKILL.md`: the `src/*/Client` steps and admin client mentions (npm install, typecheck, `npm start`)
+- `.claude/skills/update-xperience/references/dancinggoat-overlay.md`: the `.Admin` `ProjectReference` and `CMSAdminClientModuleSettings` entries
+- `.github/dependabot.yml`: comments that mention the admin client
 
-Done when `git grep --untracked -n -e "<.NET name>.Admin" -e "<admin module key>" -e "src/\*/Client" -- ":!.claude/skills/setup-repo" ":!*packages.lock.json"` finds nothing.
+Done when `git grep --untracked -n -i -E "<.NET name>\.Admin|<admin module key>|src/\*/Client|admin client|CMSAdminClientModuleSettings" -- ":!.claude/skills/setup-repo" ":!*packages.lock.json"` finds nothing, apart from `update-xperience` script lines that already handle a repository without the admin project.

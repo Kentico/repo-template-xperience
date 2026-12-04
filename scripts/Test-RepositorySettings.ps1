@@ -83,8 +83,12 @@ if ($ownerTeams.Count -eq 0) {
     }
 }
 
-$outside = Invoke-GitHubApi "$api/collaborators?affiliation=outside"
-if ($null -eq $outside) {
+# Personal accounts have no teams or organization members: every collaborator is added directly
+$personal = $repo.owner.type -eq 'User'
+$outside = if (-not $personal) { Invoke-GitHubApi "$api/collaborators?affiliation=outside" }
+if ($personal) {
+    Add-Result 'No outside collaborators added directly' 'Pass' 'Not applicable: owned by a personal account'
+} elseif ($null -eq $outside) {
     Add-Result 'No outside collaborators added directly' 'Check in UI' 'Needs admin access'
 } elseif (@($outside).Count -gt 0) {
     Add-Result 'No outside collaborators added directly' 'Fail' ((@($outside) | ForEach-Object login) -join ', ')

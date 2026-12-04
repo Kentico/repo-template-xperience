@@ -18,7 +18,7 @@ Collect from the user:
 - **Name**: one PascalCase .NET identifier (`CoolThing`)
 - **Display name**: human-readable (`Cool Thing`)
 - **Description**: one sentence on what the library does
-- **Admin UI**: does it extend the Xperience administration? (`-NoAdmin` removes the `.Admin` project)
+- **Admin UI**: does it extend the Xperience administration in any way: C# UI pages, applications, or other admin items, or custom React components? Any of these keeps the `.Admin` project; only a library with no admin extensions at all uses `-NoAdmin`, which removes it
 - Community only: GitHub owner, author name, repository slug if not `xperience-community-<name>`
 - DancingGoat `administrator` password (default `Pass@12345`): local development only, the same for everyone who clones the repository. Its hash is committed in the CI repository and the e2e tests sign in with it.
 
@@ -32,7 +32,8 @@ Run the same command without `-Preview`. Done when it exits 0. It:
 - replaces tokens (including product names) and renames files and folders
 - removes what the family and example choice do not use, and sets Community ownership ([references/family-edits.md](references/family-edits.md))
 - with `-NoAdmin`, removes the `.Admin` project and everything that serves it ([references/remove-admin.md](references/remove-admin.md))
-- strips the `template:<tag>:start` / `template:<tag>:end` marker lines, and removes `template:upstream` blocks (template repository only)
+- strips the `template:<tag>:start` / `template:<tag>:end` marker lines, removes `template:upstream` blocks (template repository only), and removes the family blocks the family does not use: README badges and support text, merge queue and team settings in `docs/Contributing-Setup.md`
+- Community: deletes `.github/rulesets/merge-queue.json` (GitHub offers merge queues only to organization-owned repositories)
 - records the setup choices under `setup` in `.config/template.json`, which the `update-template` skill reads; `version` there, the template release the repository was created from, stays as it is
 - regenerates DancingGoat secrets and ports, sets the `LICENSE.md` year, and formats the renamed C#
 
@@ -61,8 +62,8 @@ Done when `README.md` starts with the `# ` heading and `AGENTS.md` has no `### B
 
 Lines enclosed in `---` in `README.md` and `docs/*.md` are instructions to the writer. Follow each, then delete it.
 
-- README: display name heading, family badge and support text, description, version matrix (`>= <Kentico.Xperience.* version in Directory.Packages.props>` → `1.0.0`), install command for the `.Admin` package when kept (it depends on core), otherwise core
-- `docs/Contributing-Setup.md`: real solution name, database name (`Initial Catalog` in `examples/DancingGoat/appsettings.json`), Node.js requirement only if `.Admin` remains
+- README: display name heading, description, version matrix (`>= <Kentico.Xperience.* version in Directory.Packages.props>` → `1.0.0`), install command for the `.Admin` package when kept (it depends on core), otherwise core. The script already kept only the family's badge and support text.
+- `docs/Contributing-Setup.md`: real solution name, database name (`Initial Catalog` in `examples/DancingGoat/appsettings.json`). Keep the Node.js requirement: the e2e tests in `tests/e2e` need it, with or without `.Admin`
 - `docs/Usage-Guide.md`: keep the heading; fill only what the code supports
 - `AGENTS.md` `## Repository`: before the template sentence, add one line naming the project (display name, family, library or example, the description). Keep the template sentence: it tells agents where the shared tooling came from. Edit the layout list to match what remains (no `.Admin` without admin UI; no NuGet packages for an example)
 
@@ -93,5 +94,8 @@ List: family, library or example, every resulting name, admin project kept or re
 - every month or two, run the `update-template` skill to bring in newer template releases
 - add the Xperience license key as the `XPERIENCE_LICENSE_KEY` repository secret and Dependabot secret, so the `e2e` CI job runs (it is skipped without it)
 - Community: Trusted Publishing policy on nuget.org for the repository and `publish.yml`, and the `NUGET_USER` repository variable; package icon; releases follow "Releasing" in `docs/Contributing-Setup.md`
+- Community: choose a security contact (GitHub private vulnerability reporting, or a `SECURITY.md`) and replace the security placeholder in the README "Support" section
+- Community: `.github/rulesets/merge-queue.json` was deleted, because GitHub offers merge queues only to organization-owned repositories; import only `protect-main.json`
+- Dependabot pull requests opened before setup target the template's project names: close them; Dependabot opens new ones
 - review `.github/CODEOWNERS`
 - apply "Repository settings" in `docs/Contributing-Setup.md` (owner team as Admin, rulesets from `.github/rulesets`, auto-deleted branches, Dependabot), then check them with `./scripts/Test-RepositorySettings.ps1`. Run it before reporting and list the rows that are not `Pass`; it is read-only, so it changes nothing.
