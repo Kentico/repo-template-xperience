@@ -25,11 +25,11 @@ Libraries with custom object types put them in a module whose code name starts w
 | Project | Name | Purpose |
 | --- | --- | --- |
 | Core | `<.NET name>` | services, APIs, no admin UI |
-| Admin | `<.NET name>.Admin` | admin UI extensions and client module; references core |
+| Admin | `<.NET name>.Admin` | every admin extension: C# UI pages, applications, and other admin items, and the React client module for custom components; references core |
 | Tests | `<.NET name>.Tests` | NUnit; references core |
 | Sample | `DancingGoat` | always keeps this name |
 
-Any project with admin UI extensions ends in `.Admin`, and its client module key ends in `-admin`.
+Admin extensions go in the `.Admin` project, whether they are C# only or add React components; its client module key ends in `-admin`.
 
 ## Admin client module
 

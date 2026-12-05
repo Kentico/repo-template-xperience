@@ -348,11 +348,17 @@ Update-File '.config/template.json' {
 
 # Marked blocks: the lines from "template:<tag>:start" through "template:<tag>:end".
 # A removed tag loses its blocks; a kept tag loses only the marker lines.
-# "upstream" blocks serve only the template's own repository.
+# "upstream" blocks serve only the template's own repository; family blocks only their family.
 $removedTags = @('upstream')
 if ($NoAdmin) { $removedTags += 'admin' }
 if (-not $usesAzure) { $removedTags += 'azure' }
 if ($Example) { $removedTags += 'package' }
+# Family blocks: "kentico" (Kentico and Labs), "fullsupport" (Kentico), "labs", "community"
+$removedTags += switch ($Family) {
+    'Kentico' { 'labs', 'community' }
+    'Labs' { 'fullsupport', 'community' }
+    'Community' { 'kentico', 'fullsupport', 'labs' }
+}
 
 foreach ($file in Get-TemplateFiles) {
     Update-File $file {

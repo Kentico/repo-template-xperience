@@ -23,6 +23,19 @@ Example: `<IsPackable>false</IsPackable>` is added to the root `Directory.Build.
 | Kentico, Labs | kept (`Kentico Software`) | kept | kept |
 | Community | `-Author`; `Trademark` removed | `-Author` | `* @<GitHubOrg>` |
 
+### Family blocks
+
+Marked blocks that only some families keep. The script removes the others.
+
+| Tag | Kept by | Marks |
+| --- | --- | --- |
+| `kentico` | Kentico, Labs | README Kentico `CONTRIBUTING.md` and `SECURITY.md` links; `docs/Contributing-Setup.md` merge queue use, owner team and outside collaborator settings |
+| `fullsupport` | Kentico | README 7-day bug-fix badge and full support text; Kentico ruleset bullet |
+| `labs` | Labs | README Kentico Labs badge and limited support text; Labs ruleset bullet |
+| `community` | Community | README community support text and security contact placeholder; no-merge-queue text; Community ruleset bullet |
+
+Community also loses `.github/rulesets/merge-queue.json`: GitHub offers merge queues only to organization-owned repositories.
+
 ## By hand
 
 ### Ownership
@@ -30,19 +43,13 @@ Example: `<IsPackable>false</IsPackable>` is added to the root `Directory.Build.
 - Kentico, Labs: ask which Kentico team owns the repository and set it in `.github/CODEOWNERS`; keep the existing owner only when the user confirms it.
 - Community: ask the author for a package icon to replace `images/logo.png`; keep the Kentico logo only if they accept it.
 
-### README support
+### README
 
-| Family | Badge | Support section |
-| --- | --- | --- |
-| Kentico | 7-day bug-fix badge only | "Full support by 7-day bug-fix policy" + `SUPPORT.md#full-support` link |
-| Labs | Kentico Labs badge only | "Kentico Labs limited support" + `SUPPORT.md#labs-limited-support` link |
-| Community | none | community-maintained statement; issues on this repository; drop Kentico `SUPPORT.md` / `SECURITY.md` links |
+The family blocks already set the badge and support text. Check that the README has no Kentico badge or `SUPPORT.md` link for Community, and only its own family's badge for Kentico and Labs. Keep the CI badge for every family.
 
-Example (any family): the family's badge and support text apply. Describe the repository as example source code. Replace "Package Installation", "Quick Start", and the version matrix with a `## Running the Example` section (create the database per `docs/Contributing-Setup.md`, then `dotnet run --project examples/DancingGoat`, and the app URL from `launchSettings.json`). "Dependencies" lists what is needed to run it.
+Community: the security contact placeholder in "Support" stays for the maintainer; list it in the report. Point "Contributing" at `docs/Contributing-Setup.md` and this repository's issues.
 
-Community: point "Contributing" at `docs/Contributing-Setup.md` and this repository's issues instead of Kentico's `CONTRIBUTING.md` / `CODE_OF_CONDUCT`.
-
-Keep the CI badge for every family.
+Example (any family): describe the repository as example source code. Replace "Package Installation", "Quick Start", and the version matrix with a `## Running the Example` section (create the database per `docs/Contributing-Setup.md`, then `dotnet run --project examples/DancingGoat`, and the app URL from `launchSettings.json`). "Dependencies" lists what is needed to run it.
 
 ### Releasing
 
