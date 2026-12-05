@@ -175,6 +175,23 @@ dotnet run -- --kxp-codegen --type Classes --include "KenticoRepoTemplate.*" --n
 
 DancingGoat's content types, forms, and any object types it adds for itself are generated without development mode, into DancingGoat (see `examples/DancingGoat/AGENTS.md`), never into `src/`. Development mode does not change which content types or forms are generated. Object types for DancingGoat alone go in a module whose code name does not start with `CMS` (for example `DancingGoat.<Feature>`).
 
+## Configuration
+
+The library reads its settings from one root section in the site's `appsettings.json`, bound to an options class:
+
+<!-- template:fullsupport:start -->
+- Root key: `CMSRepoTemplate` (Kentico full support integrations: `CMS<ExtensionName>`)
+<!-- template:fullsupport:end -->
+<!-- template:labs:start -->
+- Root key: `KenticoLabsRepoTemplate` (Kentico Labs: `KenticoLabs<ExtensionName>`)
+<!-- template:labs:end -->
+<!-- template:community:start -->
+- Root key: `XperienceCommunityRepoTemplate` (Community: `XperienceCommunity<ExtensionName>`)
+<!-- template:community:end -->
+- Put every setting of the library under it; add no other root keys.
+- Keep the key once released: sites that installed the library depend on it.
+- List the settings in `docs/Usage-Guide.md`.
+
 ## Development Workflow
 
 1. Create a new branch with one of the following prefixes

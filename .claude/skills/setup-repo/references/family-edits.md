@@ -30,9 +30,9 @@ Marked blocks that only some families keep. The script removes the others.
 | Tag | Kept by | Marks |
 | --- | --- | --- |
 | `kentico` | Kentico, Labs | README Kentico `CONTRIBUTING.md` and `SECURITY.md` links; `docs/Contributing-Setup.md` merge queue use, owner team and outside collaborator settings |
-| `fullsupport` | Kentico | README 7-day bug-fix badge and full support text; Kentico ruleset bullet |
-| `labs` | Labs | README Kentico Labs badge and limited support text; Labs ruleset bullet |
-| `community` | Community | README community support text and security contact placeholder; no-merge-queue text; Community ruleset bullet |
+| `fullsupport` | Kentico | README 7-day bug-fix badge and full support text; Kentico ruleset bullet; `CMS<Name>` settings root key in `docs/Contributing-Setup.md` |
+| `labs` | Labs | README Kentico Labs badge and limited support text; Labs ruleset bullet; `KenticoLabs<Name>` settings root key |
+| `community` | Community | README community support text and security contact placeholder; no-merge-queue text; Community ruleset bullet; `XperienceCommunity<Name>` settings root key |
 
 Community also loses `.github/rulesets/merge-queue.json`: GitHub offers merge queues only to organization-owned repositories.
 
