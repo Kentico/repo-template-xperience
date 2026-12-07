@@ -224,15 +224,15 @@ Set once by a repository admin. Required for repositories in the Kentico organiz
 <!-- template:kentico:end -->
 - **Settings** → **General** → **Automatically delete head branches**: on
 - rulesets for `main`, imported from `.github/rulesets` (**Settings** → **Rules** → **Rulesets** → **New ruleset** → **Import a ruleset**):
-  - All project types: `protect-main.json` blocks deleting `main` and force pushes, and sets pull-request requirements and allowed merge methods. Repository admins can bypass according to the policy below.
+  - All project types: `protect-main.json` blocks deleting `main` and force pushes, and sets pull-request requirements and allowed merge methods. Every change to `main` goes through a pull request. Repository admins can bypass the pull-request requirements and checks only when merging a pull request; nobody can push or force push to `main` directly.
 <!-- template:fullsupport:start -->
-  - Kentico integrations: `protect-main.json` requires Code Owner approval, approval of the latest push, resolved review threads, and Copilot code review. `merge-queue.json` requires **Build and Test** and **E2E Tests** (branches need not be up to date) and the squash-only merge queue. Admin bypass is pull-request-only.
+  - Kentico integrations: `protect-main.json` requires Code Owner approval, approval of the latest push, resolved review threads, and Copilot code review. `merge-queue.json` requires **Build and Test** and **E2E Tests** (branches need not be up to date) and the squash-only merge queue.
 <!-- template:fullsupport:end -->
 <!-- template:labs:start -->
-  - Labs: `protect-main.json` has no review or Copilot requirements and permits squash only. `merge-queue.json` requires the same CI checks and squash-only queue. Admins can bypass all rules.
+  - Labs: `protect-main.json` has no review or Copilot requirements and permits squash only. `merge-queue.json` requires the same CI checks and squash-only queue.
 <!-- template:labs:end -->
 <!-- template:community:start -->
-  - Community: `protect-main.json` has no review or Copilot requirements, permits merge, squash, or rebase, and requires the same CI checks without a merge queue. Admins can bypass all rules.
+  - Community: `protect-main.json` has no review or Copilot requirements, permits merge, squash, or rebase, and requires the same CI checks without a merge queue.
 <!-- template:community:end -->
 - **Settings** → **Advanced Security**:
   - **Dependency graph**: on, with manifests found (**Insights** → **Dependency graph**)
