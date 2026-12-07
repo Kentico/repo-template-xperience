@@ -36,7 +36,7 @@ Running the sample site needs more (SQL Server, Docker). See [Contributing Setup
 5. Accept the previewed names. The skill renames projects, removes unused files, rewrites the docs, then builds and tests.
 6. Fill in the placeholders the skill lists, review the changes, and commit.
 7. Run the `setup-local` skill to create the local database and run the sample site.
-8. Do the follow-ups the `setup-repo` report lists (CI license secret, CODEOWNERS, NuGet publishing for Community).
+8. Do the follow-ups the `setup-repo` report lists (CODEOWNERS; for Community, the CI license secrets and NuGet publishing).
 
 ### Skills
 
