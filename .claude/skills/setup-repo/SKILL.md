@@ -92,7 +92,9 @@ List: family, library or example, every resulting name, admin project kept or re
 
 - create the local environment with the `setup-local` skill
 - every month or two, run the `update-template` skill to bring in newer template releases
-- add the Xperience license key as the `XPERIENCE_LICENSE_KEY` repository secret and Dependabot secret, so the `e2e` CI job runs (it is skipped without it)
+- the `e2e` CI job needs the Xperience license key in the `XPERIENCE_LICENSE_KEY` Actions and Dependabot secrets (it is skipped without them):
+  - Kentico and Labs: the Kentico organization manages both secrets; every public repository has access. Add no repository secret, which would override them
+  - Community: add both as repository secrets
 - Community: Trusted Publishing policy on nuget.org for the repository and `publish.yml`, and the `NUGET_USER` repository variable; package icon; releases follow "Releasing" in `docs/Contributing-Setup.md`
 - Community: choose a security contact (GitHub private vulnerability reporting, or a `SECURITY.md`) and replace the security placeholder in the README "Support" section
 - Community: `.github/rulesets/merge-queue.json` was deleted, because GitHub offers merge queues only to organization-owned repositories; import only `protect-main.json`
