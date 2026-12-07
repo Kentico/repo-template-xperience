@@ -373,7 +373,10 @@ foreach ($file in Get-TemplateFiles) {
 
 # 5. Regenerate local-only secrets, ports, and license year
 $appPort = Get-Random -Minimum 40000 -Maximum 60000
-$clientPort = Get-Random -Minimum 3010 -Maximum 3100
+# Admin client port: wide range so repositories rarely share one. Skips the template's own port (3009),
+# Mailpit's UI (8025), and ports Chromium refuses to load (ERR_UNSAFE_PORT)
+$excludedClientPorts = @(3009, 8025, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, 6665, 6666, 6667, 6668, 6669, 6679, 6697)
+do { $clientPort = Get-Random -Minimum 2000 -Maximum 10000 } while ($clientPort -in $excludedClientPorts)
 $secret = "mcp_secret_$([guid]::NewGuid().ToString().ToUpperInvariant())"
 
 foreach ($project in "$dg/DancingGoat.csproj", 'examples/AppHost/AppHost.csproj') {
