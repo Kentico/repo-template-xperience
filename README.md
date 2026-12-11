@@ -88,7 +88,7 @@ Raise the minor version for new features (a new skill, workflow, or tool), the p
 
 | Xperience Version | Library Version |
 | ----------------- | --------------- |
-| >= 31.11.0        | 1.0.0           |
+| >= 32.0.0         | 1.0.0           |
 
 ### Dependencies
 
