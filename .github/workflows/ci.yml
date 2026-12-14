@@ -126,8 +126,9 @@ jobs:
   e2e:
     name: E2E Tests
     runs-on: ubuntu-latest
-    # A normal run takes about 10 minutes; anything stuck fails here instead of after GitHub's 6-hour default
-    timeout-minutes: 40
+    # A normal run takes about 10 minutes; the container retries can take up to about 28 (Start-Containers.ps1).
+    # Anything stuck fails here instead of after GitHub's 6-hour default
+    timeout-minutes: 45
     # Plain pwsh fails a step only on its last command's exit code; this fails it on any failing native command
     defaults:
       run:

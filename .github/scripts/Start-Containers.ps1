@@ -43,7 +43,8 @@ param (
     [int]$HealthTimeoutSeconds = 180,
 
     [Parameter(ParameterSetName = 'Wait')]
-    [int]$WaitTimeoutSeconds = 1200,
+    # Above -Start's worst case with its defaults: 2 images x 3 attempts x 240 s, then 180 s for health
+    [int]$WaitTimeoutSeconds = 1800,
 
     [Parameter(Mandatory)]
     [string]$StateDirectory
@@ -70,6 +71,13 @@ if ($Wait) {
 
 New-Item -ItemType Directory -Force $StateDirectory | Out-Null
 Remove-Item $done -ErrorAction SilentlyContinue
+
+# Written to a temporary file and renamed, so -Wait never sees a marker without its content
+function Set-Done([string]$result) {
+    $temporary = "$done.tmp"
+    Set-Content $temporary $result
+    Move-Item $temporary $done -Force
+}
 
 function Write-Log([string]$message) {
     $line = "[$((Get-Date).ToUniversalTime().ToString('HH:mm:ss'))] $message"
@@ -122,10 +130,10 @@ try {
         Start-Sleep -Seconds 2
     }
     Write-Log 'sql is healthy'
-    Set-Content $done 'ok'
+    Set-Done 'ok'
 }
 catch {
     Write-Log $_.Exception.Message
-    Set-Content $done $_.Exception.Message
+    Set-Done $_.Exception.Message
     exit 1
 }
