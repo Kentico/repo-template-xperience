@@ -40,9 +40,21 @@ The admin client `.npmrc` excludes `@kentico/*` permanently: those versions chan
 
 ### Database
 
-SQL Server 2025 (recommended) or another version Xperience supports. Xperience 32 deprecates SQL Server 2019 and 2022; see [System requirements](https://docs.kentico.com/documentation/developers-and-admins/installation/system-requirements).
+The [Azure SQL Database container](https://microsoft.github.io/azure-sql-dev-hub/container/get-started.html) (recommended), SQL Server 2025 (installed, or the [Docker image](https://mcr.microsoft.com/en-us/artifact/mar/mssql/server)), or another version Xperience supports. Xperience 32 deprecates SQL Server 2019 and 2022; see [System requirements](https://docs.kentico.com/documentation/developers-and-admins/installation/system-requirements).
 
-- [SQL Server Linux](https://learn.microsoft.com/en-us/sql/linux/install-upgrade/setup?view=sql-server-ver15)
+The Azure SQL Database container runs the engine Xperience SaaS uses, with SQL Server 2025's T-SQL (compatibility level 170). CI uses it too. It needs Docker (Windows through WSL2, macOS, or Linux; x64 or ARM64) with 4 GB of memory for the Docker VM.
+
+One server serves every Xperience project on the machine: each project's database has its own name. If you already run one (a container or a local install), use it. Otherwise start one on a free port; 1433 is the default, but pick another if a SQL Server already listens there:
+
+```powershell
+$port = 1433
+docker run -d --name xperience-sql --restart unless-stopped -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD=Pass@12345 -p "${port}:1433" -v xperience-sql-data:/var/opt/mssql mcr.microsoft.com/mssql/azure-sql-db-server:latest
+```
+
+With a port other than 1433, pass `-ServerName "localhost,$port"` to `scripts/Initialize-Database.ps1` (see [Database Setup](#database-setup)). `docker port xperience-sql` shows the port of an existing container.
+
+- It is in public preview, for development only, and publishes only a `:latest` tag.
+- Its data is in the `xperience-sql-data` named volume: `docker rm` keeps it, `docker volume rm xperience-sql-data` deletes it.
 
 ### Email
 
@@ -62,7 +74,7 @@ Running the sample project requires an Xperience by Kentico database. AI agents 
 ./scripts/Initialize-Database.ps1
 ```
 
-- Server, database (`xperience-by-kentico-repotemplate`), and SQL login come from `ConnectionStrings` in `examples/DancingGoat/appsettings.json`. The default targets a Docker SQL Server on `localhost,1433` with the `sa` login; for a locally installed SQL Server pass `-ServerName` (and `-Username ""` for Windows authentication).
+- Server, database (`xperience-by-kentico-repotemplate`), and SQL login come from `ConnectionStrings` in `examples/DancingGoat/appsettings.json`. The default targets a Docker SQL Server on `localhost,1433` with the `sa` login. For a server on another port pass `-ServerName "localhost,<port>"`; for a locally installed SQL Server pass `-ServerName` (e.g. `localhost\SQLEXPRESS`) and `-Username ""` for Windows authentication, or `-Username` and `-Password` for a SQL login. The script saves the connection string it used into DancingGoat user secrets, so later runs need no parameters.
 - The `administrator` account password is `Pass@12345`. It is the repository's password, chosen at repository setup: the CI repository commits its hash, and the e2e tests sign in with it.
 - Pass `-LicenseFile <path>` (or set `XPERIENCE_LICENSE_FILE`) to install your Xperience license. Without it, add the license when you first sign in to the administration.
 - `-Recreate` drops and recreates an existing database.
@@ -89,7 +101,7 @@ Running the sample project requires an Xperience by Kentico database. AI agents 
 aspire run
 ```
 
-The dashboard links the live site and the administration. By default DancingGoat uses the database from `scripts/Initialize-Database.ps1`. To use a SQL Server container instead (Docker required; the database is created on first run), set `Sql:UseExistingServer` to `false` in `examples/AppHost` user secrets:
+The dashboard links the live site and the administration. By default DancingGoat uses the database from `scripts/Initialize-Database.ps1`. To use an Azure SQL Database container started by Aspire instead (Docker required; the database is created on first run), set `Sql:UseExistingServer` to `false` in `examples/AppHost` user secrets:
 
 ```powershell
 dotnet user-secrets set "Sql:UseExistingServer" false --project examples/AppHost
