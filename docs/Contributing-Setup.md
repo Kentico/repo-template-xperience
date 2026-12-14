@@ -48,12 +48,13 @@ One server serves every Xperience project on the machine: each project's databas
 
 ```powershell
 $port = 1433
-docker run -d --name xperience-sql --restart unless-stopped -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD=Pass@12345 -p "${port}:1433" -v xperience-sql-data:/var/opt/mssql mcr.microsoft.com/mssql/azure-sql-db-server:latest
+docker run -d --name xperience-sql --restart unless-stopped -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD=Pass@12345 -p "127.0.0.1:${port}:1433" -p "[::1]:${port}:1433" -v xperience-sql-data:/var/opt/mssql mcr.microsoft.com/mssql/azure-sql-db-server:latest
 ```
 
 With a port other than 1433, pass `-ServerName "localhost,$port"` to `scripts/Initialize-Database.ps1` (see [Database Setup](#database-setup)). `docker port xperience-sql` shows the port of an existing container.
 
 - It is in public preview, for development only, and publishes only a `:latest` tag.
+- The port is published on the loopback addresses only, so other machines on your network cannot sign in with the public `sa` password. If `docker port xperience-sql` shows `0.0.0.0`, remove the container and run the command again; the volume keeps the data.
 - Its data is in the `xperience-sql-data` named volume: `docker rm` keeps it, `docker volume rm xperience-sql-data` deletes it.
 
 ### Email
