@@ -154,12 +154,13 @@ if ($Drop) {
     try {
         $sql.Open()
         $command = $sql.CreateCommand()
-        $name = $DatabaseName.Replace(']', ']]')
-        # sys.databases, not DB_ID: on Azure SQL Database (EngineEdition 5), DB_ID returns NULL for other databases.
-        # Other connections (a running DancingGoat) are closed so the drop does not wait on them: SINGLE_USER on
-        # SQL Server, KILL on Azure SQL Database, which does not support SINGLE_USER (dynamic SQL: neither compiles on the other)
-        $command.CommandText = @"
+        # sys.databases, not DB_ID: Azure SQL Database (EngineEdition 5) documents that DB_ID returns NULL for
+        # any database but the current one. Other connections (a running DancingGoat) are closed so the drop does
+        # not wait on them: SINGLE_USER on SQL Server, KILL on Azure SQL Database, which has no SINGLE_USER
+        # (dynamic SQL: neither compiles on the other). QUOTENAME keeps any database name valid in dynamic SQL.
+        $command.CommandText = @'
 DECLARE @id int = (SELECT database_id FROM sys.databases WHERE name = @name);
+DECLARE @quoted nvarchar(258) = QUOTENAME(@name);
 IF @id IS NULL BEGIN SELECT 0; RETURN; END
 IF CAST(SERVERPROPERTY('EngineEdition') AS int) = 5
 BEGIN
@@ -178,10 +179,10 @@ BEGIN
     DEALLOCATE sessions;
 END
 ELSE
-    EXEC (N'ALTER DATABASE [$name] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;');
-DROP DATABASE [$name];
+    EXEC (N'ALTER DATABASE ' + @quoted + N' SET SINGLE_USER WITH ROLLBACK IMMEDIATE;');
+EXEC (N'DROP DATABASE ' + @quoted + N';');
 SELECT 1;
-"@
+'@
         $command.Parameters.AddWithValue('@name', $DatabaseName) | Out-Null
         $dropped = $command.ExecuteScalar()
     }
