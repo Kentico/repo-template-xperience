@@ -29,6 +29,7 @@
     ./scripts/Initialize-Database.ps1 -LicenseFile ~/xperience/license.txt -Recreate
     ./scripts/Initialize-Database.ps1 -ServerName "localhost\SQLEXPRESS" -Username "" # Windows authentication
     ./scripts/Initialize-Database.ps1 -LicenseFile $license -Configuration Release -NoContinuousIntegration # CI workflow
+    ./scripts/Initialize-Database.ps1 -DatabaseName DancingGoat-update -Drop # remove a database
 #>
 [CmdletBinding()]
 param (
@@ -66,6 +67,10 @@ param (
     # Restore the CI repository but leave Continuous Integration disabled, e.g. for e2e test runs that
     # should not write to the repository (concurrent CI-tracked saves can deadlock)
     [switch]$NoContinuousIntegration,
+
+    # Drop the database if it exists, and do nothing else (no sqlcmd needed), e.g. the temporary
+    # database of the update-xperience skill
+    [switch]$Drop,
 
     [ValidateSet('UserSecrets', 'Salt', 'AppSettings', 'None')]
     [string]$SaveTo = $(if ($env:CI) { 'AppSettings' } else { 'UserSecrets' })
@@ -122,7 +127,8 @@ if (-not $PSBoundParameters.ContainsKey('Password')) {
 
 $committedSalt = [string]$appsettings.CMSHashStringSalt
 if (-not $HashStringSalt) { $HashStringSalt = $committedSalt }
-if ($useUserSecrets) {
+# -Drop leaves user secrets untouched
+if ($useUserSecrets -and -not $Drop) {
     Push-Location $project
     try {
         $stored = $secrets | Where-Object { $_ -like 'CMSHashStringSalt = *' } | Select-Object -First 1
@@ -142,10 +148,58 @@ if ($useUserSecrets) {
 if (-not $ServerName) { throw 'No SQL Server: pass -ServerName or set Data Source in examples/DancingGoat/appsettings.json.' }
 if (-not $DatabaseName) { throw 'No database name: pass -DatabaseName or set Initial Catalog in examples/DancingGoat/appsettings.json.' }
 
+function Get-ConnectionString([string]$database) {
+    $authentication = if ($Username) { "User ID=$Username;Password=$Password" } else { 'Integrated Security=True' }
+    "Data Source=$ServerName;Initial Catalog=$database;$authentication;TrustServerCertificate=True;Encrypt=False"
+}
+
+if ($Drop) {
+    $sql = [System.Data.SqlClient.SqlConnection]::new((Get-ConnectionString 'master'))
+    try {
+        $sql.Open()
+        $command = $sql.CreateCommand()
+        # sys.databases, not DB_ID: Azure SQL Database (EngineEdition 5) documents that DB_ID returns NULL for
+        # any database but the current one. Other connections (a running DancingGoat) are closed so the drop does
+        # not wait on them: SINGLE_USER on SQL Server, KILL on Azure SQL Database, which has no SINGLE_USER
+        # (dynamic SQL: neither compiles on the other). QUOTENAME keeps any database name valid in dynamic SQL.
+        $command.CommandText = @'
+DECLARE @id int = (SELECT database_id FROM sys.databases WHERE name = @name);
+DECLARE @quoted nvarchar(258) = QUOTENAME(@name);
+IF @id IS NULL BEGIN SELECT 0; RETURN; END
+IF CAST(SERVERPROPERTY('EngineEdition') AS int) = 5
+BEGIN
+    DECLARE @session int, @kill nvarchar(30);
+    DECLARE sessions CURSOR LOCAL FAST_FORWARD FOR
+        SELECT session_id FROM sys.dm_exec_sessions WHERE database_id = @id AND session_id <> @@SPID;
+    OPEN sessions;
+    FETCH NEXT FROM sessions INTO @session;
+    WHILE @@FETCH_STATUS = 0
+    BEGIN
+        -- A session can end before its KILL
+        BEGIN TRY SET @kill = N'KILL ' + CAST(@session AS nvarchar(10)); EXEC (@kill); END TRY BEGIN CATCH END CATCH;
+        FETCH NEXT FROM sessions INTO @session;
+    END
+    CLOSE sessions;
+    DEALLOCATE sessions;
+END
+ELSE
+    EXEC (N'ALTER DATABASE ' + @quoted + N' SET SINGLE_USER WITH ROLLBACK IMMEDIATE;');
+EXEC (N'DROP DATABASE ' + @quoted + N';');
+SELECT 1;
+'@
+        $command.Parameters.AddWithValue('@name', $DatabaseName) | Out-Null
+        $dropped = $command.ExecuteScalar()
+    }
+    finally {
+        $sql.Dispose()
+    }
+    Write-Host $(if ($dropped) { "Dropped database '$DatabaseName' on '$ServerName'." } else { "Database '$DatabaseName' does not exist on '$ServerName'." })
+    return
+}
+
 # Runs DancingGoat's Xperience CLI against the target database (DancingGoat must be built)
 function Invoke-DancingGoatCli([string[]]$cliArguments) {
-    $authentication = if ($Username) { "User ID=$Username;Password=$Password" } else { 'Integrated Security=True' }
-    $env:ConnectionStrings__CMSConnectionString = "Data Source=$ServerName;Initial Catalog=$DatabaseName;$authentication;TrustServerCertificate=True;Encrypt=False"
+    $env:ConnectionStrings__CMSConnectionString = Get-ConnectionString $DatabaseName
     if ($HashStringSalt) { $env:CMSHashStringSalt = $HashStringSalt }
     # From the project folder: the content root, where App_Data/CIRepository resolves
     Push-Location $project

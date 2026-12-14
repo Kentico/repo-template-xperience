@@ -78,7 +78,7 @@ Running the sample project requires an Xperience by Kentico database. AI agents 
 - Server, database (`xperience-by-kentico-repotemplate`), and SQL login come from `ConnectionStrings` in `examples/DancingGoat/appsettings.json`. The default targets a Docker SQL Server on `localhost,1433` with the `sa` login. For a server on another port pass `-ServerName "localhost,<port>"`; for a locally installed SQL Server pass `-ServerName` (e.g. `localhost\SQLEXPRESS`) and `-Username ""` for Windows authentication, or `-Username` and `-Password` for a SQL login. The script saves the connection string it used into DancingGoat user secrets, so later runs need no parameters; passing `-ServerName` ignores the saved one.
 - The `administrator` account password is `Pass@12345`. It is the repository's password, chosen at repository setup: the CI repository commits its hash, and the e2e tests sign in with it.
 - Pass `-LicenseFile <path>` (or set `XPERIENCE_LICENSE_FILE`) to install your Xperience license. Without it, add the license when you first sign in to the administration.
-- `-Recreate` drops and recreates an existing database.
+- `-Recreate` drops and recreates an existing database. `-Drop` only drops it (for example `-DatabaseName <name>-update -Drop`, the temporary database of an Xperience update).
 - DancingGoat must be built first (`dotnet build`): the script runs DancingGoat's Xperience CLI.
 - The script runs [`kentico-xperience-dbmanager`](https://docs.kentico.com/documentation/developers-and-admins/installation#create-the-project-database), then moves the connection string it writes into DancingGoat user secrets and restores `examples/DancingGoat/appsettings.json`, so there is nothing to commit. `-SaveTo` changes this (`Salt`, `AppSettings`, `None`); see the script's help.
 - Macros are signed with the `CMSHashStringSalt` committed in `appsettings.json`. Every machine shares it, so the CI repository's macro signatures stay valid; do not change it.
@@ -89,7 +89,7 @@ Running the sample project requires an Xperience by Kentico database. AI agents 
 `examples/DancingGoat/App_Data/CIRepository` holds DancingGoat's objects and content (content types, pages, email templates, channels, and anything the library adds) as XML files, committed with the code. With CI enabled, every change made in the administration is written there.
 
 - Commit repository changes that belong with your code change. To discard others: `git restore` (and `git clean` for new files) in the folder, then `dotnet run --project examples/DancingGoat -- --kxp-ci-restore`.
-- After pulling repository changes from others: `dotnet run --project examples/DancingGoat -- --kxp-ci-restore`.
+- After pulling repository changes from others: `dotnet run --project examples/DancingGoat -- --kxp-ci-restore`. After pulling an Xperience update, recreate the database instead: `./scripts/Initialize-Database.ps1 -Recreate`.
 - Settings keys are excluded (`repository.config`). Users are included: the `administrator` password is the repository's, and changing it locally changes the repository.
 - The CI `e2e` job restores the repository into a new database and runs the tests against it.
 - Windows: some paths are long; enable `git config --global core.longpaths true`.
