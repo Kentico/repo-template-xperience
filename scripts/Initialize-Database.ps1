@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Defaults come from the CMSConnectionString in DancingGoat user secrets (saved by an earlier run),
-    otherwise from examples/DancingGoat/appsettings.json.
+    otherwise from examples/DancingGoat/appsettings.json. With -ServerName, the saved one is ignored.
     dbmanager writes the connection string and the CMSHashStringSalt to that file; -SaveTo decides
     where they end up:
       UserSecrets  (default) DancingGoat user secrets; appsettings.json is restored, so nothing local is committed
@@ -86,7 +86,8 @@ $appsettings = $appsettingsOriginal | ConvertFrom-Json
 
 $useUserSecrets = $SaveTo -in 'UserSecrets', 'Salt'
 $secrets = @()
-if ($useUserSecrets) {
+# Read for None too: None only skips saving, it must not change the target server
+if ($SaveTo -ne 'AppSettings') {
     Push-Location $project
     try {
         # Collect all output first: stopping the pipeline early would leave LASTEXITCODE unset
@@ -99,8 +100,11 @@ if ($useUserSecrets) {
 }
 
 # A connection string saved by an earlier run wins over the committed default, so a server on
-# another port or instance is remembered
-$savedConnection = $secrets | Where-Object { $_ -like 'ConnectionStrings:CMSConnectionString = *' } | Select-Object -First 1
+# another port or instance is remembered. An explicit -ServerName ignores it: the saved login
+# belongs to the saved server.
+$savedConnection = if (-not $PSBoundParameters.ContainsKey('ServerName')) {
+    $secrets | Where-Object { $_ -like 'ConnectionStrings:CMSConnectionString = *' } | Select-Object -First 1
+}
 $connectionString = if ($savedConnection) { $savedConnection.Substring('ConnectionStrings:CMSConnectionString = '.Length) } else { $appsettings.ConnectionStrings.CMSConnectionString }
 
 $connection = [System.Data.Common.DbConnectionStringBuilder]::new()
