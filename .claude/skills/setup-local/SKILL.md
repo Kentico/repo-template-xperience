@@ -33,7 +33,7 @@ Done when all four exit 0. The database step runs DancingGoat's Xperience CLI fr
 
 ## 4. Create the database
 
-Run `./scripts/Initialize-Database.ps1 -LicenseFile <path>`, adding the server from step 1 unless it is `localhost,1433` with `sa` / `Pass@12345`: `-ServerName <server>`, plus `-Username ""` for Windows authentication or `-Username` / `-Password` for another SQL login. The script saves the connection string to DancingGoat user secrets, and later runs read it from there. Add `-Recreate` only after the user confirms dropping an existing database of the same name. The script:
+Run `./scripts/Initialize-Database.ps1 -LicenseFile <path>`, always adding the server and login from step 1: `-ServerName <server>`, plus `-Username ""` for Windows authentication or `-Username` / `-Password` for a SQL login (`sa` / `Pass@12345` for the container). Without `-ServerName` the script uses the connection string an earlier run saved to DancingGoat user secrets, which can be a different server. Add `-Recreate` only after the user confirms dropping an existing database of the same name. The script:
 
 - creates the database with `kentico-xperience-dbmanager`, signing macros with the shared `CMSHashStringSalt` committed in `examples/DancingGoat/appsettings.json`
 - moves the connection string into DancingGoat's user secrets, leaving `appsettings.json` unchanged
