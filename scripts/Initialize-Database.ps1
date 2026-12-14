@@ -3,7 +3,8 @@
     Creates the DancingGoat database with kentico-xperience-dbmanager.
 
 .DESCRIPTION
-    Defaults come from the CMSConnectionString in examples/DancingGoat/appsettings.json.
+    Defaults come from the CMSConnectionString in DancingGoat user secrets (saved by an earlier run),
+    otherwise from examples/DancingGoat/appsettings.json.
     dbmanager writes the connection string and the CMSHashStringSalt to that file; -SaveTo decides
     where they end up:
       UserSecrets  (default) DancingGoat user secrets; appsettings.json is restored, so nothing local is committed
@@ -83,9 +84,28 @@ $appsettingsPath = Join-Path $project 'appsettings.json'
 $appsettingsOriginal = [IO.File]::ReadAllText($appsettingsPath)
 $appsettings = $appsettingsOriginal | ConvertFrom-Json
 
+$useUserSecrets = $SaveTo -in 'UserSecrets', 'Salt'
+$secrets = @()
+if ($useUserSecrets) {
+    Push-Location $project
+    try {
+        # Collect all output first: stopping the pipeline early would leave LASTEXITCODE unset
+        $secrets = @(dotnet user-secrets list 2>$null)
+        if ($LASTEXITCODE -ne 0) { throw 'dotnet user-secrets list failed' }
+    }
+    finally {
+        Pop-Location
+    }
+}
+
+# A connection string saved by an earlier run wins over the committed default, so a server on
+# another port or instance is remembered
+$savedConnection = $secrets | Where-Object { $_ -like 'ConnectionStrings:CMSConnectionString = *' } | Select-Object -First 1
+$connectionString = if ($savedConnection) { $savedConnection.Substring('ConnectionStrings:CMSConnectionString = '.Length) } else { $appsettings.ConnectionStrings.CMSConnectionString }
+
 $connection = [System.Data.Common.DbConnectionStringBuilder]::new()
 # set_ConnectionString: PowerShell treats the builder as a dictionary, so property assignment would add a key instead
-$connection.set_ConnectionString($appsettings.ConnectionStrings.CMSConnectionString)
+$connection.set_ConnectionString($connectionString)
 
 function Get-ConnectionValue([string]$key) {
     if ($connection.ContainsKey($key)) { return [string]$connection[$key] }
@@ -101,15 +121,11 @@ if (-not $PSBoundParameters.ContainsKey('Password')) {
     $Password = if ($env:XPERIENCE_SQL_PASSWORD) { $env:XPERIENCE_SQL_PASSWORD } else { Get-ConnectionValue 'Password' }
 }
 
-$useUserSecrets = $SaveTo -in 'UserSecrets', 'Salt'
 $committedSalt = [string]$appsettings.CMSHashStringSalt
 if (-not $HashStringSalt) { $HashStringSalt = $committedSalt }
 if ($useUserSecrets) {
     Push-Location $project
     try {
-        # Collect all output first: stopping the pipeline early would leave LASTEXITCODE unset
-        $secrets = @(dotnet user-secrets list 2>$null)
-        if ($LASTEXITCODE -ne 0) { throw 'dotnet user-secrets list failed' }
         $stored = $secrets | Where-Object { $_ -like 'CMSHashStringSalt = *' } | Select-Object -First 1
         if ($stored -and $committedSalt) {
             # User secrets override appsettings.json: a machine salt would invalidate the repository's macro signatures

@@ -132,8 +132,10 @@ jobs:
         shell: pwsh -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true; . '{0}'"
 
     services:
+      # Azure SQL Database container (public preview; Xperience SaaS runs on Azure SQL Database).
+      # Only a :latest tag is published.
       sql:
-        image: mcr.microsoft.com/mssql/server:2025-latest
+        image: mcr.microsoft.com/mssql/azure-sql-db-server:latest
         env:
           ACCEPT_EULA: Y
           MSSQL_SA_PASSWORD: Pass@12345
