@@ -372,6 +372,8 @@ foreach ($file in Get-TemplateFiles) {
 }
 
 # 5. Regenerate local-only secrets, ports, and license year
+# update-template's Compare-TemplateFiles.ps1 runs this script with Get-Random and [guid]::NewGuid()
+# fixed, to compare setup results across releases: draw random values only through those two
 $appPort = Get-Random -Minimum 40000 -Maximum 60000
 # Admin client port: wide range so repositories rarely share one. Skips the template's own port (3009),
 # Mailpit's UI (8025), and ports Chromium refuses to load (ERR_UNSAFE_PORT)
