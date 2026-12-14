@@ -123,7 +123,8 @@ if (-not $PSBoundParameters.ContainsKey('Password')) {
 
 $committedSalt = [string]$appsettings.CMSHashStringSalt
 if (-not $HashStringSalt) { $HashStringSalt = $committedSalt }
-if ($useUserSecrets) {
+# -Drop leaves user secrets untouched
+if ($useUserSecrets -and -not $Drop) {
     Push-Location $project
     try {
         $stored = $secrets | Where-Object { $_ -like 'CMSHashStringSalt = *' } | Select-Object -First 1
@@ -154,8 +155,33 @@ if ($Drop) {
         $sql.Open()
         $command = $sql.CreateCommand()
         $name = $DatabaseName.Replace(']', ']]')
-        # SINGLE_USER closes other connections (a running DancingGoat) so the drop does not wait on them
-        $command.CommandText = "IF DB_ID(@name) IS NULL SELECT 0 ELSE BEGIN ALTER DATABASE [$name] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [$name]; SELECT 1 END"
+        # sys.databases, not DB_ID: on Azure SQL Database (EngineEdition 5), DB_ID returns NULL for other databases.
+        # Other connections (a running DancingGoat) are closed so the drop does not wait on them: SINGLE_USER on
+        # SQL Server, KILL on Azure SQL Database, which does not support SINGLE_USER (dynamic SQL: neither compiles on the other)
+        $command.CommandText = @"
+DECLARE @id int = (SELECT database_id FROM sys.databases WHERE name = @name);
+IF @id IS NULL BEGIN SELECT 0; RETURN; END
+IF CAST(SERVERPROPERTY('EngineEdition') AS int) = 5
+BEGIN
+    DECLARE @session int, @kill nvarchar(30);
+    DECLARE sessions CURSOR LOCAL FAST_FORWARD FOR
+        SELECT session_id FROM sys.dm_exec_sessions WHERE database_id = @id AND session_id <> @@SPID;
+    OPEN sessions;
+    FETCH NEXT FROM sessions INTO @session;
+    WHILE @@FETCH_STATUS = 0
+    BEGIN
+        -- A session can end before its KILL
+        BEGIN TRY SET @kill = N'KILL ' + CAST(@session AS nvarchar(10)); EXEC (@kill); END TRY BEGIN CATCH END CATCH;
+        FETCH NEXT FROM sessions INTO @session;
+    END
+    CLOSE sessions;
+    DEALLOCATE sessions;
+END
+ELSE
+    EXEC (N'ALTER DATABASE [$name] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;');
+DROP DATABASE [$name];
+SELECT 1;
+"@
         $command.Parameters.AddWithValue('@name', $DatabaseName) | Out-Null
         $dropped = $command.ExecuteScalar()
     }
