@@ -28,6 +28,7 @@
     ./scripts/Initialize-Database.ps1 -LicenseFile ~/xperience/license.txt -Recreate
     ./scripts/Initialize-Database.ps1 -ServerName "localhost\SQLEXPRESS" -Username "" # Windows authentication
     ./scripts/Initialize-Database.ps1 -LicenseFile $license -Configuration Release -NoContinuousIntegration # CI workflow
+    ./scripts/Initialize-Database.ps1 -DatabaseName DancingGoat-update -Drop # remove a database
 #>
 [CmdletBinding()]
 param (
@@ -65,6 +66,10 @@ param (
     # Restore the CI repository but leave Continuous Integration disabled, e.g. for e2e test runs that
     # should not write to the repository (concurrent CI-tracked saves can deadlock)
     [switch]$NoContinuousIntegration,
+
+    # Drop the database if it exists, and do nothing else (no sqlcmd needed), e.g. the temporary
+    # database of the update-xperience skill
+    [switch]$Drop,
 
     [ValidateSet('UserSecrets', 'Salt', 'AppSettings', 'None')]
     [string]$SaveTo = $(if ($env:CI) { 'AppSettings' } else { 'UserSecrets' })
@@ -122,10 +127,32 @@ if ($useUserSecrets) {
 if (-not $ServerName) { throw 'No SQL Server: pass -ServerName or set Data Source in examples/DancingGoat/appsettings.json.' }
 if (-not $DatabaseName) { throw 'No database name: pass -DatabaseName or set Initial Catalog in examples/DancingGoat/appsettings.json.' }
 
+function Get-ConnectionString([string]$database) {
+    $authentication = if ($Username) { "User ID=$Username;Password=$Password" } else { 'Integrated Security=True' }
+    "Data Source=$ServerName;Initial Catalog=$database;$authentication;TrustServerCertificate=True;Encrypt=False"
+}
+
+if ($Drop) {
+    $sql = [System.Data.SqlClient.SqlConnection]::new((Get-ConnectionString 'master'))
+    try {
+        $sql.Open()
+        $command = $sql.CreateCommand()
+        $name = $DatabaseName.Replace(']', ']]')
+        # SINGLE_USER closes other connections (a running DancingGoat) so the drop does not wait on them
+        $command.CommandText = "IF DB_ID(@name) IS NULL SELECT 0 ELSE BEGIN ALTER DATABASE [$name] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [$name]; SELECT 1 END"
+        $command.Parameters.AddWithValue('@name', $DatabaseName) | Out-Null
+        $dropped = $command.ExecuteScalar()
+    }
+    finally {
+        $sql.Dispose()
+    }
+    Write-Host $(if ($dropped) { "Dropped database '$DatabaseName' on '$ServerName'." } else { "Database '$DatabaseName' does not exist on '$ServerName'." })
+    return
+}
+
 # Runs DancingGoat's Xperience CLI against the target database (DancingGoat must be built)
 function Invoke-DancingGoatCli([string[]]$cliArguments) {
-    $authentication = if ($Username) { "User ID=$Username;Password=$Password" } else { 'Integrated Security=True' }
-    $env:ConnectionStrings__CMSConnectionString = "Data Source=$ServerName;Initial Catalog=$DatabaseName;$authentication;TrustServerCertificate=True;Encrypt=False"
+    $env:ConnectionStrings__CMSConnectionString = Get-ConnectionString $DatabaseName
     if ($HashStringSalt) { $env:CMSHashStringSalt = $HashStringSalt }
     # From the project folder: the content root, where App_Data/CIRepository resolves
     Push-Location $project

@@ -166,7 +166,9 @@ function Export-Revision([string]$rev, [string[]]$files, [string]$dest) {
     foreach ($file in @($files) + $null) {
         if ($batch.Count -and ($null -eq $file -or $length + $file.Length -gt 20000)) {
             $zip = Join-Path $Out "$([guid]::NewGuid()).zip"
-            git -C $Template archive --format=zip --output $zip $rev -- @batch
+            # Out-Null redirects output: some hosts without a console fail a native command whose output
+            # is not redirected ("StandardOutputEncoding is only supported when standard output is redirected")
+            git -C $Template archive --format=zip --output $zip $rev -- @batch | Out-Null
             if ($LASTEXITCODE -ne 0) { throw "git archive failed for $rev" }
             Expand-Archive $zip -DestinationPath $dest -Force
             Remove-Item $zip
