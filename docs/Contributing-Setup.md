@@ -89,8 +89,7 @@ Running the sample project requires an Xperience by Kentico database. AI agents 
 `examples/DancingGoat/App_Data/CIRepository` holds DancingGoat's objects and content (content types, pages, email templates, channels, and anything the library adds) as XML files, committed with the code. With CI enabled, every change made in the administration is written there.
 
 - Commit repository changes that belong with your code change. To discard others: `git restore` (and `git clean` for new files) in the folder, then `dotnet run --project examples/DancingGoat -- --kxp-ci-restore`.
-- After pulling repository changes from others: `dotnet run --project examples/DancingGoat -- --kxp-ci-restore`. After pulling an Xperience update, recreate the database instead: `./scripts/Initialize-Database.ps1 -Recreate`. It drops data the CI repository does not hold, such as settings keys and any data the library stores outside it: back up the database first if you need that data.
-- Settings keys are excluded (`repository.config`). Users are included: the `administrator` password is the repository's, and changing it locally changes the repository.
+- After pulling repository changes from others: `dotnet run --project examples/DancingGoat -- --kxp-ci-restore`. After pulling an Xperience update, recreate the database instead: `./scripts/Initialize-Database.ps1 -Recreate`.- Settings keys are excluded (`repository.config`). Users are included: the `administrator` password is the repository's, and changing it locally changes the repository.
 - The CI `e2e` job restores the repository into a new database and runs the tests against it.
 - Windows: some paths are long; enable `git config --global core.longpaths true`.
 
